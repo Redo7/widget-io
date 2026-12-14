@@ -274,7 +274,7 @@ var button  = $(`
 `);
 
 var menu = $(`
-    <div class="sigma-extension-menu">
+    <div class="sigma-extension-menu" style="display: none;">
         <div class="extension-box extension-title">
             <p class="title">widget.io</p>
             <p class="dev">Developed by <a target="_blank" href="https://twitter.com/sigmacw_">@sigmacw_</a></p>
@@ -326,35 +326,46 @@ SCRIPT_ARRAY.forEach((src) => {
     appendScript(src)
 })
 
-waitForElm('#editor-wrapper')
-    .then(() => {
-        // Create menu
-        $('#editor-wrapper').append(menu);
-        $(menu).hide()
+// Button events
 
-        // Handle click outside of menu
-        $(window).click(() => {
-            $(menu).hide()
-        })
-        $(menu).click((event) => {
-            event.stopPropagation();
-        })
+$(window).on('click', (e) => {
+	if ($(menu)[0].contains(e.target) || $(button)[0].contains(e.target)) return
+	$(menu).hide()
+})
 
-        $('.extension-devs').click(() =>{
-            $('.extension-devs').removeClass('sigma-hidden')
-            $('.extension-users').addClass('sigma-hidden')
-        });
+$(menu).on('click', '.extension-devs', () => {
+	$('.extension-devs').removeClass('sigma-hidden')
+	$('.extension-users').addClass('sigma-hidden')
+})
 
-        $('.extension-users').click(() =>{
-            $('.extension-users').removeClass('sigma-hidden')
-            $('.extension-devs').addClass('sigma-hidden')
-        });
-        
-        // Main widget.io button
-        $('#editor-wrapper').append(button);
-        $(button).click((event) => {
-            event.stopPropagation();
-            handleWidgetList()
-            $('#editor-wrapper > .sigma-extension-menu').toggle()
-        });
-    })
+$(menu).on('click', '.extension-users', () => {
+	$('.extension-users').removeClass('sigma-hidden')
+	$('.extension-devs').addClass('sigma-hidden')
+})
+
+$(button).click(() => {
+	handleWidgetList()
+	$(menu).toggle()
+})
+
+function ensureInjected() {
+	const editor = document.querySelector('#editor-wrapper')
+	if (!editor) return
+	if ($(menu)[0].parentElement !== editor) editor.append($(menu)[0])
+	if ($(button)[0].parentElement !== editor) editor.append($(button)[0])
+}
+
+// persistent observer never disconnects
+let scheduled = false
+
+const observer = new MutationObserver(() => {
+	if (scheduled) return
+	scheduled = true
+	requestAnimationFrame(() => {
+		scheduled = false
+		ensureInjected()
+	})
+})
+
+observer.observe(document.body, { childList: true, subtree: true })
+ensureInjected()

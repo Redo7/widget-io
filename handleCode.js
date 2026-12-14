@@ -380,21 +380,17 @@ function resetSession() {
 //                             ACTION SCRIPTS                                 //
 ////////////////////////////////////////////////////////////////////////////////
 
-waitForElm('#zip').then(() => {
-    codePath = []
-    $('#zip').on("change", function (evt) {
-        var files = evt.target.files;
-        for (var i = 0; i < files.length; i++) {
-            handleZip(files[i]);
-        }
-    });
-});
+$(document).on('change', '#zip', function (evt) {
+	codePath = []
+	const files = evt.target.files
+	for (let i = 0; i < files.length; i++) {
+		handleZip(files[i])
+	}
+})
 
-waitForElm('#sigma-save').then(() => {
-    $('#sigma-save').click(() => {
-        writeCode()
-    });
-});
+$(document).on('click', '#sigma-save', () => {
+	writeCode()
+})
 
 ////////////////////////////////////////////////////////////////////////////////
 //                          EVENT LISTENERS                                   //
